@@ -1,91 +1,48 @@
-const colorsys = require('colorsys');
-const actions = require('./actions');
+import { combineRgb } from '@companion-module/base'
+import { getColor } from './variables.js'
 
-module.exports = {
-	// ##########################
-	// #### Define Feedbacks ####
-	// ##########################
-	setFeedbacks: function () {
-		var self = this;
-		var feedbacks = {}
+export const POWER_STYLE = { color: combineRgb(255, 255, 255), bgcolor: combineRgb(255, 0, 0) }
 
-		const foregroundColor = self.rgb(255, 255, 255) // White
-		const backgroundColorRed = self.rgb(255, 0, 0) // Red
-		const backgroundColorGreen = self.rgb(0, 255, 0) // Green
-		const backgroundColorOrange = self.rgb(255, 102, 0) // Orange
-
-		feedbacks.powerState = {
+/** @param {import('./main.js').default} instance */
+export function getFeedbacks(instance) {
+	const stripField = {
+		type: 'dropdown',
+		id: 'strip',
+		label: 'Strip',
+		default: 0,
+		choices: instance.getStripChoices(),
+	}
+	return {
+		powerState: {
 			type: 'boolean',
-			label: 'Power State',
-			description: 'Indicate if Strip is On or Off',
-			style: {
-				color: foregroundColor,
-				bgcolor: backgroundColorRed,
-			},
+			name: 'Power State',
+			description: 'Active when the strip is on or off',
+			defaultStyle: POWER_STYLE,
 			options: [
+				stripField,
 				{
 					type: 'dropdown',
-					label: 'Strip',
-					id: 'strip',
-					default: 0,
-					choices: self.CHOICES_STRIPS_FEEDBACKS
-				},
-				{
-					type: 'dropdown',
-					label: 'Indicate in X State',
 					id: 'option',
+					label: 'State',
 					default: 1,
 					choices: [
 						{ id: 0, label: 'Off' },
 						{ id: 1, label: 'On' },
 					],
-				}
+				},
 			],
-			callback: function (feedback, bank) {
-				var opt = feedback.options
-
-				if (self.DEVICEINFO[opt.strip]) {
-					if (self.DEVICEINFO[opt.strip].light_state) {
-						if (self.DEVICEINFO[opt.strip].light_state.on_off === opt.option) {
-							return true;
-						}
-					}
-				}
-
-				return false
-			}
-		}
-
-		feedbacks.color = {
+			callback: ({ options }) => instance.strips.get(options.strip)?.info?.light_state?.on_off === options.option,
+		},
+		color: {
 			type: 'advanced',
-			label: 'Show Strip Color',
-			description: 'Show the current strip color on the button',
-			options: [
-				{
-					type: 'dropdown',
-					label: 'Strip',
-					id: 'strip',
-					default: 0,
-					choices: self.CHOICES_STRIPS_FEEDBACKS
-				}
-			],
-			callback: function (feedback, bank) {
-				var opt = feedback.options
-
-				if (self.DEVICEINFO[opt.strip]) {
-					if ('light_state' in self.DEVICEINFO[opt.strip]) {
-						if ('hue' in self.DEVICEINFO[opt.strip].light_state) {
-							let lightState = self.DEVICEINFO[opt.strip].light_state;
-							let rgb = colorsys.hsv2Rgb(lightState.hue, lightState.saturation, lightState.brightness)
-							return { bgcolor: self.rgb(rgb.r, rgb.g, rgb.b) }
-						}
-					}
-				}
-
-				return false
-			}
-		}
-
-		return feedbacks
+			name: 'Show Strip Color',
+			description: 'Gives the button the current color of the strip',
+			affectedProperties: ['bgcolor'],
+			options: [stripField],
+			callback: ({ options }) => {
+				const color = getColor(instance.strips.get(options.strip))
+				return color ? { bgcolor: combineRgb(color.r, color.g, color.b) } : {}
+			},
+		},
 	}
 }

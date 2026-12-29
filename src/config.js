@@ -1,123 +1,57 @@
-const { setFeedbacks } = require("./feedbacks");
+export const DEFAULT_STRIP_COUNT = 10
+export const MAX_STRIP_COUNT = 30
 
-module.exports = {
-	// ##########################
-	// #### Instance Actions ####
-	// ##########################
-	setConfig: function () {
-		let self = this;
-
-		self.config.stripcount = (self.config.stripcount ? self.config.stripcount : 10); //default of 10 if undefined
-
-		let configFields = [];
-
-		configFields.push(
+export function getConfigFields() {
+	const fields = [
+		{
+			type: 'number',
+			id: 'stripcount',
+			label: 'Number of strips',
+			width: 6,
+			default: DEFAULT_STRIP_COUNT,
+			min: 1,
+			max: MAX_STRIP_COUNT,
+		},
+		{
+			type: 'number',
+			id: 'interval',
+			label: 'Update interval (ms)',
+			description: 'How often to ask the strips for their state. 0 only asks after a command.',
+			width: 6,
+			default: 0,
+			min: 0,
+			max: 3_600_000,
+		},
+	]
+	for (let i = 0; i < MAX_STRIP_COUNT; i++) {
+		const isVisibleExpression = `$(options:stripcount) > ${i}`
+		fields.push(
 			{
-				type: 'text',
-				id: 'info',
-				width: 12,
-				label: 'Information',
-				value:
-					"This module controls TP-Link Kasa Smart LED Strips.",
-			},
-			{
-				type: 'text',
-				id: 'dummyblock',
-				width: 12,
-				label: ' ',
-				value: ' ',
+				type: 'textinput',
+				id: `host${i}`,
+				label: `Strip #${i + 1} address`,
+				width: 6,
+				default: '',
+				isVisibleExpression,
 			},
 			{
 				type: 'textinput',
-				id: 'stripcount',
-				label: 'Strip Count (How many strips to control)',
-				width: 3,
-				default: 10
+				id: `alias${i}`,
+				label: `Strip #${i + 1} alias`,
+				tooltip: 'Renames the strip. Leave empty to keep its name.',
+				width: 6,
+				default: '',
+				isVisibleExpression,
 			},
-			{
-				type: 'text',
-				id: 'info',
-				width: 12,
-				label: ' ',
-				value: `
-				<div class="alert alert-warning">
-					<div>
-						<strong>After changing the strip count, click "Save" and then return to this config page for the correct number of strip fields to load.</strong>
-					</div>
-				</div>
-				`,
-			}
-		);
-
-		for (let i = 0; i < self.config.stripcount; i++) {
-			configFields.push(
-				{
-					type: 'textinput',
-					id: 'host' + i,
-					label: 'Strip IP #' + (i+1),
-					width: 3
-				},
-				{
-					type: 'textinput',
-					id: 'alias' + i,
-					label: 'Strip Alias #' + (i+1),
-					default: '',
-					width: 3
-				},
-				{
-					type: 'text',
-					id: 'dummy' + i,
-					width: 12,
-					label: ' ',
-					value: ' '
-				},
-			)
-		}
-
-		configFields.push(
-			{
-				type: 'text',
-				id: 'intervalInfo',
-				width: 12,
-				label: 'Update Interval',
-				value: 'Please enter the amount of time in milliseconds to request new information from the strip(s). Set to 0 to disable.',
-			},
-			{
-				type: 'textinput',
-				id: 'interval',
-				label: 'Update Interval',
-				width: 3,
-				default: 0
-			},
-			{
-				type: 'text',
-				id: 'dummyexperimental',
-				width: 12,
-				label: ' ',
-				value: ' '
-			},
-			{
-				type: 'text',
-				id: 'info',
-				width: 12,
-				label: 'Experimental Features',
-				value: `
-				<div class="alert alert-danger">
-					<div>
-						<strong>Some features are available that are still experimental and in testing. They may not work with your device at all or may cause it to lock up. Use with caution!</strong>
-					</div>
-				</div>
-				`,
-			},
-			{
-				type: 'checkbox',
-				id: 'experimental',
-				width: 12,
-				label: 'Enable',
-				default: false
-			}
-		);
-
-		return configFields;
+		)
 	}
+	fields.push({
+		type: 'checkbox',
+		id: 'experimental',
+		label: 'Experimental features',
+		description: 'Actions for custom lighting effects. They may not work with your strip, or may cause it to lock up.',
+		width: 12,
+		default: false,
+	})
+	return fields
 }

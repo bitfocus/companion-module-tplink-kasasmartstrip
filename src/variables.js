@@ -1,164 +1,74 @@
-module.exports = {
-	// ##########################
-	// #### Define Variables ####
-	// ##########################
-	setVariables: function () {
-		let self = this;
-		let variables = []
+import { combineRgb } from '@companion-module/base'
+import colorsys from 'colorsys'
 
-		for (let i = 1; i <= self.config.stripcount; i++) {
-			variables.push({ name: 'status' + i, label: 'Strip Status' });
+const INFO = {
+	sw_ver: ['sw_ver', 'SW Version'],
+	hw_ver: ['hw_ver', 'HW Version'],
+	model: ['model', 'Model'],
+	deviceId: ['deviceId', 'Device ID'],
+	oemId: ['oemId', 'OEM ID'],
+	hwId: ['hwId', 'HW ID'],
+	rssi: ['rssi', 'RSSI'],
+	latitude: ['latitude_i', 'Latitude'],
+	longitude: ['longitude_i', 'Longitude'],
+	alias: ['alias', 'Alias'],
+	description: ['description', 'Description'],
+	mic_type: ['mic_type', 'MIC Type'],
+	mic_mac: ['mic_mac', 'MIC MAC'],
+}
 
-			variables.push({ name: 'sw_ver' + i, label: 'SW Version' });
-			variables.push({ name: 'hw_ver' + i, label: 'HW Version' });
-			variables.push({ name: 'model' + i, label: 'Model' });
-			variables.push({ name: 'deviceId' + i, label: 'Device ID' });
-			variables.push({ name: 'oemId' + i, label: 'OEM ID' });
-			variables.push({ name: 'hwId' + i, label: 'HW ID' });
-			variables.push({ name: 'rssi' + i, label: 'RSSI' });
-			variables.push({ name: 'latitude' + i, label: 'Latitude' });
-			variables.push({ name: 'longitude' + i, label: 'Longitude' });
-			variables.push({ name: 'alias' + i, label: 'Alias' });
+const LIGHT = {
+	mode: 'Mode',
+	hue: 'Hue',
+	saturation: 'Saturation',
+	color_temp: 'Color Temperature',
+	brightness: 'Brightness',
+}
 
-			variables.push({ name: 'description' + i, label: 'Description' });
-			variables.push({ name: 'mic_type' + i, label: 'MIC Type' });
-			variables.push({ name: 'mic_mac' + i, label: 'MIC MAC' });
-			
-			variables.push({ name: 'power' + i, label: 'Power State' });
-			variables.push({ name: 'mode' + i, label: 'Mode' });
-			variables.push({ name: 'hue' + i, label: 'Hue' });
-			variables.push({ name: 'saturation' + i, label: 'Saturation' });
-			variables.push({ name: 'color_temp' + i, label: 'Color Temperature' });
-			variables.push({ name: 'brightness' + i, label: 'Brightness' });
-
-			variables.push({ name: 'current_effect' + i, label: 'Current Effect' });
-	
-			variables.push({ name: 'color_rgb' + i, label: 'Current Color RGB' });
-			variables.push({ name: 'color_hex' + i, label: 'Current Color Hex' });
-			variables.push({ name: 'color_decimal' + i, label: 'Current Color Decimal' });
-		}		
-
-		return variables
-	},
-
-	// #########################
-	// #### Check Variables ####
-	// #########################
-	checkVariables: function () {
-		let self = this;
-
-		try {
-			for (let i = 0; i < self.DEVICEINFO.length; i++) {
-				if ('sw_ver' in self.DEVICEINFO[i]) {
-					self.setVariable('sw_ver' + (i+1), self.DEVICEINFO[i].sw_ver);
-				}
-	
-				if ('hw_ver' in self.DEVICEINFO[i]) {
-					self.setVariable('hw_ver' + (i+1), self.DEVICEINFO[i].hw_ver);
-				}
-	
-				if ('model' in self.DEVICEINFO[i]) {
-					self.setVariable('model' + (i+1), self.DEVICEINFO[i].model);
-				}
-	
-				if ('deviceId' in self.DEVICEINFO[i]) {
-					self.setVariable('deviceId' + (i+1), self.DEVICEINFO[i].deviceId);
-				}
-	
-				if ('oemId' in self.DEVICEINFO[i]) {
-					self.setVariable('oemId' + (i+1), self.DEVICEINFO[i].oemId);
-				}
-	
-				if ('hwId' in self.DEVICEINFO[i]) {
-					self.setVariable('hwId' + (i+1), self.DEVICEINFO[i].hwId);
-				}
-	
-				if ('rssi' in self.DEVICEINFO[i]) {
-					self.setVariable('rssi' + (i+1), self.DEVICEINFO[i].rssi);
-				}
-	
-				if ('latitude_i' in self.DEVICEINFO[i]) {
-					self.setVariable('latitude' + (i+1), self.DEVICEINFO[i].latitude_i);
-				}
-	
-				if ('longitude_i' in self.DEVICEINFO[i]) {
-					self.setVariable('longitude' + (i+1), self.DEVICEINFO[i].longitude_i);
-				}
-	
-				if ('alias' in self.DEVICEINFO[i]) {
-					self.setVariable('alias' + (i+1), self.DEVICEINFO[i].alias);
-				}
-		
-				if ('description' in self.DEVICEINFO[i]) {
-					self.setVariable('description' + (i+1), self.DEVICEINFO[i].description);
-				}
-	
-				if ('mic_type' in self.DEVICEINFO[i]) {
-					self.setVariable('mic_type' + (i+1), self.DEVICEINFO[i].mic_type);
-				}
-	
-				if ('mic_mac' in self.DEVICEINFO[i]) {
-					self.setVariable('mic_mac' + (i+1), self.DEVICEINFO[i].mic_mac);
-				}
-
-				if ('light_state' in self.DEVICEINFO[i]) {
-					if ('on_off' in self.DEVICEINFO[i].light_state) {
-						self.setVariable('power' + (i+1), (self.DEVICEINFO[i].light_state.on_off == 1 ? 'On' : 'Off'));
-	
-						if (self.DEVICEINFO[i].light_state.on_off == 1) {
-							if ('mode' in self.DEVICEINFO[i].light_state) {
-								self.setVariable('mode' + (i+1), self.DEVICEINFO[i].light_state.mode);
-							}
-				
-							if ('hue' in self.DEVICEINFO[i].light_state) {
-								self.setVariable('hue' + (i+1), self.DEVICEINFO[i].light_state.hue);
-							}
-				
-							if ('saturation' in self.DEVICEINFO[i].light_state) {
-								self.setVariable('saturation' + (i+1), self.DEVICEINFO[i].light_state.saturation);
-							}
-				
-							if ('color_temp' in self.DEVICEINFO[i].light_state) {
-								self.setVariable('color_temp' + (i+1), self.DEVICEINFO[i].light_state.color_temp);
-							}
-				
-							if ('brightness' in self.DEVICEINFO[i].light_state) {
-								self.setVariable('brightness' + (i+1), self.DEVICEINFO[i].light_state.brightness);
-							}
-				
-							self.setVariable('color_rgb' + (i+1), self.DEVICEINFO[i].CURRENT_COLOR_RGB.r + ',' + self.DEVICEINFO[i].CURRENT_COLOR_RGB.g + ',' + self.DEVICEINFO[i].CURRENT_COLOR_RGB.b);
-							self.setVariable('color_hex' + (i+1), self.DEVICEINFO[i].CURRENT_COLOR_HEX);
-							self.setVariable('color_decimal' + (i+1), self.DEVICEINFO[i].CURRENT_COLOR_DECIMAL);
-						}
-						else { //these properties don't exist when the light is off, so just set some blanks
-							self.setVariable('mode' + (i+1), '');
-							self.setVariable('hue' + (i+1), '');
-							self.setVariable('saturation' + (i+1), '');
-							self.setVariable('color_temp' + (i+1), '');
-							self.setVariable('brightness' + (i+1), '');
-							self.setVariable('color_rgb' + (i+1), '');
-							self.setVariable('color_hex' + (i+1), '');
-							self.setVariable('color_decimal' + (i+1), '');
-						}
-					}
-				}
-				if ('lighting_effect_state' in self.DEVICEINFO[i]) {
-					if (self.DEVICEINFO[i].lighting_effect_state.enable) {
-						self.setVariable('current_effect' + (i+1), self.DEVICEINFO[i].lighting_effect_state.name);
-					}
-					else {
-						self.setVariable('current_effect' + (i+1), '(Off)');
-					}
-				}	
-			}		
-		}
-		catch(error) {
-			if (String(error).indexOf('Cannot use \'in\' operator to search') === -1) {
-				self.log('error', 'Error from Strip: ' + String(error));
-			}
-			else {
-				self.log('error', 'Error from Strip: ' + String(error));
-			}
-		}
+export function getVariableDefinitions(stripCount) {
+	const definitions = {}
+	for (let n = 1; n <= stripCount; n++) {
+		const add = (id, name) => (definitions[`${id}${n}`] = { name: `Strip #${n}: ${name}` })
+		add('status', 'Status')
+		for (const [id, [, name]] of Object.entries(INFO)) add(id, name)
+		add('power', 'Power State')
+		for (const [id, name] of Object.entries(LIGHT)) add(id, name)
+		add('current_effect', 'Current Effect')
+		add('color_rgb', 'Current Color RGB')
+		add('color_hex', 'Current Color Hex')
+		add('color_decimal', 'Current Color Decimal')
 	}
+	return definitions
+}
+
+/** @returns {{ r: number, g: number, b: number } | undefined} */
+export function getColor(strip) {
+	const { hue, saturation, brightness } = strip?.info?.light_state ?? {}
+	if (hue === undefined) return undefined
+	return colorsys.hsv2Rgb(hue % 360, saturation, brightness)
+}
+
+/**
+ * @param {number} n strip number, starting at 1
+ * @param {import('./lightStrip.js').LightStrip} strip
+ */
+export function getVariableValues(n, strip) {
+	const { info } = strip
+	const values = {}
+	if (strip.error) values.status = 'Error (see log)'
+	else if (info) values.status = 'Connected'
+	if (info) {
+		for (const [id, [key]] of Object.entries(INFO)) values[id] = info[key]
+		const light = info.light_state
+		const color = light?.on_off ? getColor(strip) : undefined
+		values.power = light?.on_off ? 'On' : 'Off'
+		// The strip leaves these out while it is off
+		for (const id of Object.keys(LIGHT)) values[id] = light?.on_off ? light[id] : undefined
+		values.color_rgb = color && `${color.r},${color.g},${color.b}`
+		values.color_hex = color && colorsys.rgbToHex(color)
+		values.color_decimal = color && combineRgb(color.r, color.g, color.b)
+		const effect = info.lighting_effect_state
+		if (effect) values.current_effect = effect.enable ? effect.name : '(Off)'
+	}
+	return Object.fromEntries(Object.entries(values).map(([id, value]) => [`${id}${n}`, value]))
 }
