@@ -1,0 +1,28 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "tplink-kasasmartstrip",
+	"name": "tplink-kasasmartstrip",
+	"shortname": "Kasa Smart Strip",
+	"description": "Controls TP-Link Kasa smart LED light strips",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/bitfocus/companion-module-tplink-kasasmartstrip.git",
+	"bugs": "https://github.com/bitfocus/companion-module-tplink-kasasmartstrip/issues",
+	"maintainers": [
+		{
+			"name": "Joseph Adams",
+			"email": "josephdadams@gmail.com"
+		}
+	],
+	"runtime": {
+		"type": "node26",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../src/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "TP-Link",
+	"products": ["Kasa Smart Light Strip"],
+	"keywords": ["Lighting", "LED strip", "Kasa"]
+}
